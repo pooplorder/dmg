@@ -1,0 +1,26 @@
+name: Build Uyanik macOS DMG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build-macos-dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Build web assets & macOS DMG
+        run: |
+          npm run build
+          npx electron-builder --mac dmg --publish never
+      - name: Upload macOS DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: uyanik-macos-dmg
+          path: release/*.dmg
